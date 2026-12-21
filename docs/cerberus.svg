@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Cerberus | Agent action review</title>
+  <desc id="desc">Set limits before agents act. Verify what happened. A release is stopped at a policy gate before it can reach downstream services.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#44615e" opacity=".52"/>
+    </pattern>
+    <radialGradient id="halo">
+      <stop stop-color="#1b3936"/>
+      <stop offset="1" stop-color="#0c191c"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="360" fill="#0c191c" rx="20"/>
+  <ellipse cx="880" cy="180" rx="318" ry="180" fill="url(#halo)"/>
+  <path d="M653 20h521v320H653z" fill="url(#grid)"/>
+  <g stroke="#baf1b6" fill="none" stroke-width="3" stroke-linejoin="round">
+    <path d="M75 43l22 13v25L75 94 53 81V56Z"/>
+    <path d="M75 53l13 8v15l-13 8-13-8V61Zm0 0v31M62 61l26 15M88 61 62 76"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="118" y="79" fill="#f0f6f1" font-size="29" font-weight="700" letter-spacing="4">CERBERUS</text>
+    <g fill="#f0f6f1" font-size="47" font-weight="700" letter-spacing="-1">
+      <text x="50" y="172">Set limits before agents act.</text>
+      <text x="50" y="231" fill="#baf1b6">Verify what happened.</text>
+    </g>
+    <text x="54" y="305" fill="#b6caca" font-size="19" letter-spacing="2.2">MCP  /  RELEASE CONTROL  /  SIGNED EVIDENCE</text>
+  </g>
+  <g fill="none" stroke="#547b74" stroke-width="2">
+    <circle cx="855" cy="180" r="110" opacity=".38"/>
+    <circle cx="855" cy="180" r="75" opacity=".65"/>
+    <path d="M697 180H820" stroke="#baf1b6" stroke-width="4"/>
+    <path d="M890 180H924L990 113H1025L1100 67M990 113l110 67M924 180l66 67h35l75 46M990 113l110 180" stroke-dasharray="6 6"/>
+  </g>
+  <g fill="#172e32" stroke="#91b6aa" stroke-width="3">
+    <circle cx="990" cy="113" r="12"/><circle cx="990" cy="247" r="12"/>
+    <circle cx="1100" cy="67" r="10"/><circle cx="1100" cy="180" r="10"/><circle cx="1100" cy="293" r="10"/>
+  </g>
+  <circle cx="697" cy="180" r="12" fill="#baf1b6"/>
+  <path d="M855 137l37 21v44l-37 21-37-21v-44Z" stroke="#f1cd8a" stroke-width="3" fill="#302d23"/>
+  <path d="M839 180h32" stroke="#f1cd8a" stroke-linecap="round" stroke-width="7"/>
+  <text x="855" y="319" fill="#f1cd8a" text-anchor="middle" font-family="Consolas,monospace" font-size="17" letter-spacing="2">POLICY GATE</text>
+</svg>

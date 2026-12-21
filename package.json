@@ -1,0 +1,61 @@
+{
+  "name": "project-cerberus",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Independently verifiable evidence for protected agent deployments",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "audit:chain": "tsx src\\cli\\audit-chain.ts",
+    "start": "node --import tsx src\\dashboard\\server.ts --local",
+    "shutdown": "node --import tsx src\\dashboard\\shutdown.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "demo": "tsx src\\cli\\demo.ts",
+    "present": "tsx src\\dashboard\\server.ts",
+    "dashboard": "tsx src\\dashboard\\server.ts",
+    "verify": "tsx src\\cli\\verify.ts",
+    "benchmark": "tsx src\\cli\\benchmark.ts",
+    "gateway": "tsx src\\runtime\\gateway.ts",
+    "recorder": "tsx src\\runtime\\recorder.ts",
+    "executor": "tsx src\\runtime\\executor.ts",
+    "observer": "tsx src\\runtime\\observer.ts",
+    "contract:compile": "tsx src\\cli\\compile-contract.ts",
+    "contract:deploy": "tsx src\\cli\\deploy-contract.ts",
+    "anchor": "tsx src\\runtime\\anchor.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.900.0",
+    "@electric-sql/pglite": "^0.5.8",
+    "@modelcontextprotocol/sdk": "^1.31.0",
+    "ethers": "^6.15.0",
+    "express": "^5.1.0",
+    "jose": "^6.1.0",
+    "canonicalize": "^5.1.0",
+    "pg": "^8.16.3",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.56.0",
+    "@eslint/js": "^9.39.0",
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.10.0",
+    "@types/pg": "^8.15.5",
+    "eslint": "^9.39.0",
+    "hardhat": "^3.18.0",
+    "prettier": "^3.6.2",
+    "solc": "0.8.30",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^4.0.0"
+  }
+}

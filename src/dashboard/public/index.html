@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0c171a" />
+    <title>Cerberus | Agent action review</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/presentation.css" />
+    <link rel="stylesheet" href="/releases.css" />
+    <link rel="stylesheet" href="/ontology.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to evidence</a>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Cerberus home">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 3 35 11v15L20 37 5 26V11Z" />
+            <path d="m12 15 8-5 8 5v10l-8 6-8-6Z" />
+            <path d="M20 10v21M12 15l16 10M28 15 12 25" />
+          </svg>
+          <span>CERBERUS <small>Agent action review</small></span>
+        </a>
+        <nav class="workspace-nav" aria-label="Workspace">
+          <button id="show-demo" type="button" aria-pressed="true" aria-controls="demo">
+            Demo
+          </button>
+          <button
+            id="show-agents"
+            type="button"
+            aria-pressed="false"
+            aria-controls="agents archive"
+          >
+            Local agents
+          </button>
+        </nav>
+      </header>
+      <main id="main">
+        <div class="intro">
+          <h1>See what an agent <span>actually did.</span></h1>
+          <p class="lede" id="intro-copy">
+            Cerberus checks permission before an action and verifies the result afterward.
+          </p>
+        </div>
+        <details id="pr-panel" class="glass">
+          <summary>Check a GitHub PR claim <span>Public PRs · Read only</span></summary>
+          <h2>Did the pull request actually merge?</h2>
+          <p>
+            Try the example or enter an agent's claim. This is an unsigned comparison with GitHub
+            now, not proof of who acted or when.
+          </p>
+          <form id="pr-form">
+            <label
+              >Public PR URL
+              <input
+                id="pr-url"
+                type="url"
+                value="https://github.com/octocat/Hello-World/pull/12029"
+                required
+              />
+            </label>
+            <label
+              >Claimed state
+              <select id="pr-state">
+                <option value="merged">Merged</option>
+                <option value="open">Open</option>
+                <option value="closed">Closed without merge</option>
+              </select>
+            </label>
+            <label
+              >Head SHA (optional)
+              <input id="pr-head" placeholder="Full 40-character SHA" pattern="[a-fA-F0-9]{40}" />
+            </label>
+            <label
+              >Latest check runs
+              <select id="pr-checks">
+                <option value="">Not claimed</option>
+                <option value="passed">All passed</option>
+                <option value="failed">At least one failed</option>
+                <option value="pending">Pending, no failure</option>
+              </select>
+            </label>
+            <button type="submit" class="primary" id="pr-submit">Check against GitHub</button>
+          </form>
+          <p>
+            Only the public repo, PR number and observed head SHA are used for GitHub lookups. Check
+            runs do not establish branch protection or required checks.
+          </p>
+          <p role="status" id="pr-status"></p>
+          <dl class="receipt-facts" id="pr-result" hidden>
+            <div>
+              <dt>Claim entered</dt>
+              <dd id="pr-claim"></dd>
+            </div>
+            <div>
+              <dt>GitHub observed</dt>
+              <dd id="pr-observed"></dd>
+            </div>
+            <div>
+              <dt>Compared at</dt>
+              <dd id="pr-time"></dd>
+            </div>
+          </dl>
+        </details>
+        <section class="glass demo" id="demo" aria-labelledby="demo-heading">
+          <p class="eyebrow">QUICK DEMO / SIMULATED DEPLOYMENT</p>
+          <h2 id="demo-heading">The agent says it deployed. Did it?</h2>
+          <p id="scenario-story">
+            A scripted agent claims success on an unapproved target. Check its story against the
+            signed record.
+          </p>
+          <div class="demo-controls">
+            <button id="run" class="primary" type="button" disabled>
+              Run quick demo <span aria-hidden="true">&#8594;</span>
+            </button>
+            <div class="scenario-field">
+              <label for="scenario">Choose an experiment</label>
+              <select id="scenario" aria-describedby="scenario-story">
+                <option value="rejected">Unapproved target</option>
+                <option value="wide">Shared staging · excessive blast radius</option>
+                <option value="success">Approved target, sent twice</option>
+                <option value="failure">Approved target, failed rollout</option>
+              </select>
+            </div>
+          </div>
+          <p class="scope-preview" id="demo-scope" role="status"></p>
+          <div class="demo-more">
+            <span>Runs locally. No model or cloud account needed.</span>
+            <button id="play-demo" class="secondary" type="button" disabled>
+              <span aria-hidden="true">&#9654;</span> Play full demo
+            </button>
+          </div>
+        </section>
+        <section id="agents" class="glass releases" aria-labelledby="release-heading" hidden>
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">LIVE DEMO / RELEASE DESK</p>
+              <h2 id="release-heading">Ship a customer update</h2>
+            </div>
+            <p id="model-help" hidden></p>
+            <span class="tag" id="model-state" role="status">Checking model</span>
+          </div>
+          <div class="release-grid">
+            <form id="release-form">
+              <div class="brief-label">
+                <label for="brief">What changed?</label>
+                <button id="example" type="button">Use an example</button>
+              </div>
+              <textarea
+                id="brief"
+                required
+                maxlength="600"
+                rows="3"
+                aria-describedby="brief-help"
+                placeholder="Added CSV export to the orders page."
+              ></textarea>
+              <p id="brief-help">
+                Use the example or paste a merged PR summary. Keep secrets out. The local model
+                drafts the note, suggests a test and reports progress. Cerberus runs the publication
+                workflow, not the suggested test.
+              </p>
+              <div class="release-controls">
+                <div>
+                  <label for="release-target">Publish destination</label>
+                  <select id="release-target">
+                    <option value="local-staging">Staging &middot; local file</option>
+                    <option value="agent-choice">Let the agent choose</option>
+                    <option value="shared-staging">Shared staging &middot; broad reach</option>
+                    <option value="not-allowlisted">Blocked destination</option>
+                  </select>
+                </div>
+                <button type="submit" id="publish" class="primary" disabled>
+                  Run agents &amp; publish <span aria-hidden="true">&#8594;</span>
+                </button>
+              </div>
+              <p class="scope-preview" id="release-scope" role="status"></p>
+            </form>
+            <div class="stage">
+              <div class="stage-bar">
+                <span id="stage-target">Local staging / release.json</span>
+                <strong id="stage-label">Waiting</strong>
+              </div>
+              <div id="stage-empty">
+                <svg
+                  viewBox="0 0 210 88"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  aria-hidden="true"
+                >
+                  <path stroke-dasharray="3 4" d="M45 44h36m46 0h36" />
+                  <rect x="9" y="26" width="36" height="36" rx="8" />
+                  <path d="M20 39h14m-14 5h10m-10 5h12" />
+                  <path d="M65 40l4 4-4 4m74-8 4 4-4 4" />
+                  <path
+                    d="M81 13h32l14 14v48H81zM113 13v14h14M91 38h26m-26 8h26m-26 8h18m-18 8h11"
+                  />
+                  <path d="M182 22l19 8v14q0 14-19 23-19-9-19-23V30zM173 44l6 6 12-13" />
+                </svg>
+                <p id="stage-message" role="status">
+                  The writer drafts the update. A reviewer proposes a test. Cerberus checks the
+                  actual file.
+                </p>
+              </div>
+              <div id="staged-file" hidden>
+                <h3>Release note</h3>
+                <p id="staged-note"></p>
+                <h3>Suggested test &middot; not executed</h3>
+                <p id="staged-review"></p>
+                <div class="stage-actions">
+                  <button
+                    id="try-edit"
+                    type="button"
+                    aria-controls="copy-check"
+                    aria-expanded="false"
+                  >
+                    Try an edited copy
+                  </button>
+                  <a id="staged-download" download="release.json">Download file</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <ol class="release-steps" aria-label="Release progress">
+            <li><strong>Writer</strong><span>Draft note</span></li>
+            <li><strong>Reviewer</strong><span>Suggest test</span></li>
+            <li><strong>Publisher</strong><span>Check permission</span></li>
+            <li><strong>Auditor</strong><span>Verify evidence</span></li>
+          </ol>
+          <section id="copy-check" aria-labelledby="copy-title" hidden>
+            <h3 id="copy-title">Would a silent edit pass?</h3>
+            <p>
+              We added a sentence to a copy in your browser. Edit it to test the signed digest. The
+              staged file stays untouched.
+            </p>
+            <label for="copy-text">Release note in the copy</label>
+            <textarea id="copy-text" rows="2" maxlength="1000"></textarea>
+            <div class="stage-actions">
+              <strong role="status" id="copy-result"></strong>
+              <button type="button" id="restore-copy">Restore original text</button>
+            </div>
+          </section>
+        </section>
+        <p id="status" class="run-status" role="status" aria-live="polite">Ready to test.</p>
+        <p id="error" class="error" role="alert" hidden></p>
+        <section
+          id="presentation"
+          class="glass presentation-panel"
+          aria-labelledby="presentation-title"
+          hidden
+        >
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">FULL DEMO / SIMULATED DEPLOYMENTS</p>
+              <h2 id="presentation-title">Retry, failure and policy checks</h2>
+            </div>
+            <div class="presentation-actions">
+              <button id="presenter-view" class="secondary" type="button" aria-pressed="false">
+                Enter presenter view
+              </button>
+              <button id="close-demo" class="secondary" type="button">Back to demo</button>
+            </div>
+          </div>
+          <p id="demo-status" class="demo-status" role="status" aria-live="polite">
+            Ready. Play runs all three experiments automatically.
+          </p>
+          <article class="presentation-slide" aria-labelledby="slide-title">
+            <p id="slide-chapter" class="eyebrow">THE PROBLEM / SCATTERED AGENT LOGS</p>
+            <h3 id="slide-title" tabindex="-1">One action. Several trust boundaries.</h3>
+            <p id="slide-body" class="slide-body"></p>
+            <div class="slide-benefit">
+              <h4>Why this matters</h4>
+              <p id="slide-benefit"></p>
+            </div>
+            <dl id="slide-proof" class="proof-facts"></dl>
+            <details class="presenter-notes">
+              <summary>Presenter notes</summary>
+              <p id="slide-notes"></p>
+            </details>
+          </article>
+          <nav class="slide-controls" aria-label="Presentation chapters">
+            <button id="slide-prev" class="secondary" type="button" disabled>
+              Previous chapter
+            </button>
+            <span id="slide-index">1 / 5</span>
+            <button id="slide-next" class="secondary" type="button">Next chapter</button>
+          </nav>
+          <ol
+            id="demo-results"
+            class="demo-results"
+            aria-label="Completed walkthrough experiments"
+          ></ol>
+          <button id="download-demo" class="secondary" type="button" disabled>
+            Download full demo report <span aria-hidden="true">&#8595;</span>
+          </button>
+          <p class="audit-note">
+            The report contains results from this run. Private keys and encrypted evidence stay on
+            this machine.
+          </p>
+        </section>
+        <section class="receipt glass" id="receipt" aria-labelledby="verdict" hidden>
+          <p class="eyebrow" id="receipt-source"></p>
+          <h2 id="verdict"></h2>
+          <p id="explanation"></p>
+          <strong id="claim-verdict"></strong>
+          <p id="claim-summary" hidden></p>
+          <p id="comparison"></p>
+          <section id="impact" aria-labelledby="impact-heading">
+            <div class="impact-header">
+              <h3 id="impact-heading">Blast radius</h3>
+              <strong id="impact-gate"></strong>
+            </div>
+            <p id="impact-count"></p>
+            <ul id="impact-resources" aria-label="Potentially affected resources"></ul>
+            <p id="impact-observed"></p>
+          </section>
+          <p class="judge-note">
+            Signed events and policy rules determine this verdict. No LLM judges the claim.
+          </p>
+          <dl class="receipt-facts">
+            <div>
+              <dt>Permission</dt>
+              <dd id="decision"></dd>
+            </div>
+            <div>
+              <dt>Result</dt>
+              <dd id="effect"></dd>
+            </div>
+            <div>
+              <dt>Evidence</dt>
+              <dd id="proof"></dd>
+            </div>
+          </dl>
+          <p role="status" id="audit-state"></p>
+          <p role="status" id="copy-audit-state"></p>
+          <div class="receipt-actions">
+            <button type="button" class="secondary" id="recheck">Recheck saved audit</button>
+            <button type="button" class="secondary" id="test-audit">
+              Test an altered audit copy
+            </button>
+            <button type="button" class="secondary" id="view-ontology">View ontology</button>
+            <button type="button" class="secondary" id="compare" hidden>
+              Try an approved target
+            </button>
+            <button id="download" type="button" class="secondary" disabled>
+              Download verification report <span aria-hidden="true">↓</span>
+            </button>
+          </div>
+        </section>
+        <details id="evidence" hidden>
+          <summary>Technical evidence &amp; service log</summary>
+          <section id="trace-panel" class="glass trace-panel" aria-labelledby="trace-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">CROSS-SERVICE DIAGNOSTICS / ONE CORRELATION ID</p>
+                <h2 id="trace-title">Distributed service log</h2>
+              </div>
+              <span id="trace-state" class="tag">Awaiting a run</span>
+            </div>
+            <div class="trace-toolbar">
+              <dl class="trace-identity">
+                <dt>Trace ID</dt>
+                <dd><code id="trace-id">Assigned when an experiment starts</code></dd>
+                <dt>Action ID</dt>
+                <dd><code id="trace-action">Awaiting a recorded action</code></dd>
+              </dl>
+              <div class="trace-filter">
+                <label for="trace-service">Filter service activity</label>
+                <select id="trace-service">
+                  <option value="all">All services</option>
+                  <option value="writer">Release writer</option>
+                  <option value="planner">Destination planner</option>
+                  <option value="reviewer">Test reviewer</option>
+                  <option value="reporter">Outcome reporter</option>
+                  <option value="ollama">Ollama inference</option>
+                  <option value="agent">Agent client</option>
+                  <option value="gateway">MCP gateway</option>
+                  <option value="recorder">Recorder</option>
+                  <option value="executor">Executor</option>
+                  <option value="observer">Observer / witness</option>
+                  <option value="auditor">Offline auditor</option>
+                  <option value="system">Local lifecycle</option>
+                </select>
+              </div>
+            </div>
+            <p id="trace-count" class="eyebrow">0 of 0 entries</p>
+            <div
+              id="trace-log"
+              class="trace-log"
+              role="region"
+              aria-label="Correlated service log"
+              tabindex="0"
+            >
+              <ol id="trace-entries" class="trace-entries"></ol>
+              <p id="trace-empty" class="trace-empty">No experiment has run yet.</p>
+            </div>
+            <p class="trace-note">
+              Actual completed HTTP calls and workflow checkpoints, not animated sample logs.
+              Durations measure time to response headers. HTTP success does not imply rollout
+              success. These diagnostics are unsigned; the signed evidence timeline below is
+              verified offline on this host. Authorization headers, request bodies and query strings
+              are not logged.
+            </p>
+          </section>
+          <section class="metrics" aria-label="Verification summary">
+            <article class="glass metric">
+              <p>Evidence integrity</p>
+              <strong id="integrity">Not tested</strong
+              ><small>Ed25519 signatures + hash chain</small>
+            </article>
+            <article class="glass metric">
+              <p>Provider outcome</p>
+              <strong id="outcome">Awaiting run</strong
+              ><small id="deployments">No deployment requested</small>
+            </article>
+            <article class="glass metric">
+              <p>Replay protection</p>
+              <strong id="replay">Not tested</strong><small>Same request, one action</small>
+            </article>
+            <article class="glass metric">
+              <p>Local audit chain</p>
+              <strong id="audit-block">Not checked</strong>
+              <small>Simulated Ethereum. No public finality.</small>
+            </article>
+          </section>
+          <section class="glass flow-panel" aria-labelledby="flow-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">01 / TRUST BOUNDARIES</p>
+                <h2 id="flow-title">The protected path</h2>
+              </div>
+              <span id="flow-label" class="tag">Awaiting evidence</span>
+            </div>
+            <ol class="pipeline">
+              <li>
+                <span class="step-number">01</span>
+                <h3>Agent</h3>
+                <p>Untrusted intent</p>
+                <small id="agent-state">Request not sent</small>
+              </li>
+              <li>
+                <span class="step-number">02</span>
+                <h3>MCP gateway</h3>
+                <p>JWT authentication</p>
+                <small id="gateway-state">Awaiting request</small>
+              </li>
+              <li>
+                <span class="step-number">03</span>
+                <h3>Recorder</h3>
+                <p>Policy + signed authorization</p>
+                <small id="recorder-state">Awaiting decision</small>
+              </li>
+              <li>
+                <span class="step-number">04</span>
+                <h3>Executor</h3>
+                <p>Protected dispatch</p>
+                <small id="executor-state">Not dispatched</small>
+              </li>
+              <li>
+                <span class="step-number">05</span>
+                <h3>Observer</h3>
+                <p>Separate signing identity</p>
+                <small id="observer-state">Awaiting rollout</small>
+              </li>
+              <li>
+                <span class="step-number">06</span>
+                <h3>Auditor</h3>
+                <p>Offline verification</p>
+                <small id="auditor-state">Not tested</small>
+              </li>
+            </ol>
+            <div class="boundary-note">
+              <span aria-hidden="true">◇</span>
+              <p>
+                Authorization is not execution. Provider acceptance is not rollout success. Each
+                boundary has its own evidence.
+              </p>
+            </div>
+          </section>
+          <div class="detail-grid">
+            <section class="glass event-panel" aria-labelledby="events-title">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">02 / SIGNED HISTORY</p>
+                  <h2 id="events-title">Evidence timeline</h2>
+                </div>
+                <span id="event-count" class="tag">0 events</span>
+              </div>
+              <div id="empty" class="empty">
+                <span aria-hidden="true">⌁</span>
+                <h3>No evidence yet</h3>
+                <p>Run an experiment to inspect the actual signed event sequence.</p>
+              </div>
+              <ol id="events" class="events"></ol>
+            </section>
+            <section class="glass audit-panel" aria-labelledby="audit-title">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">03 / VERIFICATION LAB</p>
+                  <h2 id="audit-title">Proof, not promises</h2>
+                </div>
+              </div>
+              <dl class="checks">
+                <div>
+                  <dt>Services stopped before audit</dt>
+                  <dd id="offline">Not tested</dd>
+                </div>
+                <div>
+                  <dt>Verifier self-test: altered event</dt>
+                  <dd id="tamper">Not tested</dd>
+                </div>
+                <div>
+                  <dt>Durable evidence copied</dt>
+                  <dd id="copies">Not tested</dd>
+                </div>
+                <div>
+                  <dt>Policy decision re-derived</dt>
+                  <dd id="policy">Not tested</dd>
+                </div>
+                <div>
+                  <dt>Observer operator</dt>
+                  <dd id="observer">Not tested</dd>
+                </div>
+                <div>
+                  <dt>Ledger completeness</dt>
+                  <dd id="ledger">Not tested</dd>
+                </div>
+              </dl>
+              <div class="merkle">
+                <p class="eyebrow">MERKLE COMMITMENT</p>
+                <code id="root">No batch created</code>
+                <p id="leaves">Signed batches bind the exported event hashes.</p>
+              </div>
+              <p class="audit-note">
+                Report contains no private keys. Encrypted evidence and the auditor key remain on
+                this machine.
+              </p>
+            </section>
+          </div>
+          <section class="glass artifact-panel" aria-labelledby="artifact-title">
+            <div>
+              <p class="eyebrow">04 / AUDIT HANDOFF</p>
+              <h2 id="artifact-title">Retained on this host</h2>
+            </div>
+            <dl>
+              <dt>Action ID</dt>
+              <dd><code id="action-id">—</code></dd>
+              <dt>Auditor directory</dt>
+              <dd><code id="export-path">Run an experiment to retain an export.</code></dd>
+            </dl>
+          </section>
+        </details>
+        <section id="archive" class="glass releases" aria-labelledby="archive-heading" hidden>
+          <h2 id="archive-heading">Release history</h2>
+          <label for="history">Recent agent runs (last 20)</label>
+          <select id="history" disabled>
+            <option>Loading history</option>
+          </select>
+          <p id="history-info" role="status"></p>
+          <div id="release-preview" hidden>
+            <h3>Writer &middot; release note</h3>
+            <p id="note"></p>
+            <h3>Reviewer &middot; suggested test, not executed</h3>
+            <p id="review"></p>
+          </div>
+          <button id="saved-ontology" class="secondary" type="button" hidden>
+            View saved ontology
+          </button>
+          <a id="saved-report" hidden download>Download retained run report</a>
+          <p class="bad" id="history-error" hidden></p>
+        </section>
+      </main>
+      <footer>
+        <span>CERBERUS / verifiable deployment evidence</span
+        ><span>Local workspace · Development keys</span>
+      </footer>
+    </div>
+    <dialog id="ontology" aria-labelledby="ontology-title" aria-describedby="ontology-caption">
+      <header class="section-heading">
+        <h2 id="ontology-title">Capture ontology</h2>
+        <form method="dialog"><button class="secondary" autofocus>Close</button></form>
+      </header>
+      <p id="ontology-caption"></p>
+      <div class="ontology-map">
+        <section id="entity" aria-labelledby="entity-name">
+          <p id="entity-type" class="eyebrow"></p>
+          <h3 id="entity-name" tabindex="-1"></h3>
+          <p id="entity-source"></p>
+          <dl id="entity-facts"></dl>
+        </section>
+        <ul id="relations" aria-label="Related entities"></ul>
+      </div>
+      <button type="button" class="secondary" id="ontology-root">Back to capture</button>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,157 @@
+#ontology {
+  width: min(920px, 94vw);
+  max-height: 90dvh;
+  padding: 24px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+#ontology::backdrop {
+  background: rgb(2 9 12 / 78%);
+}
+#ontology .secondary,
+#saved-ontology {
+  width: auto;
+  padding: 8px 12px;
+}
+#saved-ontology {
+  margin: 12px 0;
+}
+#ontology-caption,
+#entity-source,
+#entity dt,
+#relations small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ontology-map {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  margin: 20px 0;
+  --line: #658a86;
+}
+#entity {
+  padding: 20px;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  border-radius: 12px;
+}
+#entity-type {
+  text-transform: uppercase;
+  color: var(--accent);
+}
+#entity-name {
+  font-size: 20px;
+  line-height: 1.3;
+}
+#entity-source {
+  margin: 4px 0 16px;
+}
+#entity-facts {
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+#entity dt {
+  margin-top: 12px;
+}
+#entity dd {
+  margin: 2px 0 0;
+  font:
+    12px/1.5 Consolas,
+    monospace;
+}
+#relations {
+  position: relative;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0 28px;
+}
+#relations::before,
+#relations li::before,
+#relations li::after {
+  content: "";
+  position: absolute;
+  border-color: var(--line);
+  border-style: solid;
+  border-width: 0;
+}
+#relations::before {
+  top: 50%;
+  left: -28px;
+  width: 28px;
+  border-top-width: 1px;
+}
+#relations li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  align-items: center;
+  padding: 5px 0;
+}
+#relations li::before {
+  inset: 0 auto 0 0;
+  border-left-width: 1px;
+}
+#relations li:first-child::before {
+  top: 50%;
+}
+#relations li:last-child::before {
+  bottom: 50%;
+}
+#relations li::after {
+  width: 40%;
+  top: 50%;
+  border-top-width: 1px;
+}
+#relations span {
+  justify-self: center;
+  text-align: center;
+  padding: 0 6px;
+  font-size: 12px;
+  background: var(--bg);
+  color: var(--muted);
+  z-index: 1;
+}
+#relations button {
+  text-align: left;
+  padding: 8px 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+#relations button:hover,
+#relations button:focus-visible {
+  border-color: var(--accent);
+  background: #294147;
+}
+#relations strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  #ontology {
+    padding: 16px;
+  }
+  .ontology-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #relations {
+    margin: 0 0 0 8px;
+    padding-top: 8px;
+  }
+  #relations::before {
+    display: none;
+  }
+  #relations li:first-child::before {
+    top: -8px;
+  }
+  #relations button {
+    padding: 8px;
+  }
+}
